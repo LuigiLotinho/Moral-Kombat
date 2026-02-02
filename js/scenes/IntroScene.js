@@ -6,6 +6,8 @@ class IntroScene extends Phaser.Scene {
     preload() {
         // Load intro logo
         this.load.image('intro', 'assets/ui/Moral Kombat intro.png');
+        // Intro music (user-provided file at project root)
+        this.load.audio('intro_music', 'intro.m4a');
     }
 
     create() {
@@ -47,7 +49,20 @@ class IntroScene extends Phaser.Scene {
         });
 
         // Start game on touch/click
+        let started = false;
+        const introMusic = this.sound.add('intro_music', { loop: false, volume: 1 });
+
         this.input.on('pointerdown', () => {
+            if (started) return;
+            started = true;
+
+            // Autoplay-safe: start audio from the user gesture.
+            try {
+                introMusic.play();
+            } catch (e) {
+                // ignore (browser may block or audio may fail)
+            }
+
             this.cameras.main.fadeOut(500, 0, 0, 0);
             this.time.delayedCall(500, () => {
                 this.scene.start('OpponentSelectScene');
