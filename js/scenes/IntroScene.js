@@ -7,7 +7,7 @@ class IntroScene extends Phaser.Scene {
         // Load intro logo
         this.load.image('intro', 'assets/ui/Moral Kombat intro.png');
         // Load intro audio (played during loading after user taps START)
-        this.load.audio('intro_music', 'intro.mp3');
+        this.load.audio('intro_music', 'intro.m4a');
     }
 
     create() {
