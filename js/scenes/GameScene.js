@@ -457,11 +457,6 @@ class GameScene extends Phaser.Scene {
         const leftBtn = this.createButton(moveLeftX, moveY, '◄', 0x444444, radius);
         const rightBtn = this.createButton(moveRightX, moveY, '►', 0x444444, radius);
 
-        // Jump (keep it above movement controls)
-        const jumpX = Phaser.Math.Clamp(Math.round((moveLeftX + moveRightX) / 2), radius + 10, width - radius - 10);
-        const jumpY = Phaser.Math.Clamp(moveY - (buttonSize + 30), yMin, yMax);
-        const jumpBtn = this.createButton(jumpX, jumpY, '↑', 0x44aaff, radius);
-
         // Attack Controls (Right side)
         // Stack vertically: K above P (P is under K)
         // Place closer to the right edge (x is the circle center)
@@ -510,7 +505,6 @@ class GameScene extends Phaser.Scene {
 
         punchBtn.on('pointerdown', () => this.player.punch());
         kickBtn.on('pointerdown', () => this.player.kick());
-        jumpBtn.on('pointerdown', () => this.player.jump?.());
 
         // Keyboard controls (for desktop testing)
         this.cursors = this.input.keyboard.createCursorKeys();
