@@ -439,17 +439,35 @@ class GameScene extends Phaser.Scene {
         const padding = 40;
         // Keep buttons reachable on phones (browser bar / safe-area)
         const safeBottom = 80;
+        // Push all buttons much further down (without going off-screen)
+        const downShift = 220;
+        const radius = buttonSize / 2;
+        const yMin = radius + 10;
+        const yMax = height - radius - 10;
 
         // Track touch movement so keyboard logic doesn't cancel it each frame
         this.touchMoveDirection = 0; // -1 left, +1 right, 0 none
 
         // Movement Controls (Left side)
-        const leftBtn = this.createButton(padding + buttonSize, height - safeBottom - padding - buttonSize, '◄', 0x444444, buttonSize / 2);
-        const rightBtn = this.createButton(padding + buttonSize * 2.5, height - safeBottom - padding - buttonSize, '►', 0x444444, buttonSize / 2);
+        const moveY = Phaser.Math.Clamp(height - safeBottom - padding - buttonSize + downShift, yMin, yMax);
+        // Place as far left as possible (x is the circle center)
+        const moveLeftX = Phaser.Math.Clamp(radius + 10, radius + 10, width - radius - 10);
+        const moveGap = 30;
+        const moveRightX = Phaser.Math.Clamp(moveLeftX + buttonSize + moveGap, radius + 10, width - radius - 10);
+        const leftBtn = this.createButton(moveLeftX, moveY, '◄', 0x444444, radius);
+        const rightBtn = this.createButton(moveRightX, moveY, '►', 0x444444, radius);
 
         // Attack Controls (Right side)
-        const punchBtn = this.createButton(width - padding - buttonSize * 2.5, height - safeBottom - padding - buttonSize, 'P', 0xff4444, buttonSize / 2);
-        const kickBtn = this.createButton(width - padding - buttonSize, height - safeBottom - padding - buttonSize, 'K', 0xff8844, buttonSize / 2);
+        // Stack vertically: K above P (P is under K)
+        // Place closer to the right edge (x is the circle center)
+        const attackX = Phaser.Math.Clamp(width - padding - radius, radius + 10, width - radius - 10);
+        const attackBottomY = height - safeBottom - padding - buttonSize + downShift; // bottom-most button center
+        const attackGap = 30; // spacing between circles
+        const kickY = Phaser.Math.Clamp(attackBottomY - (buttonSize + attackGap), yMin, yMax);
+        const punchY = Phaser.Math.Clamp(attackBottomY, yMin, yMax);
+
+        const kickBtn = this.createButton(attackX, kickY, 'K', 0xff8844, buttonSize / 2);
+        const punchBtn = this.createButton(attackX, punchY, 'P', 0xff4444, buttonSize / 2);
         // No special button in the new move set
 
         // Button Events (mobile-safe: stop on up/out + global up)
@@ -594,10 +612,12 @@ class GameScene extends Phaser.Scene {
 
     showGameOverScreen(result) {
         const { width, height } = this.cameras.main;
+        const uiDepth = 5000;
 
         // Dark overlay (disable for DEFEAT so the scene stays visible)
         const overlayAlpha = result === 'DEFEAT' ? 0 : 0.8;
         const overlay = this.add.rectangle(0, 0, width, height, 0x000000, overlayAlpha).setOrigin(0);
+        overlay.setDepth(uiDepth);
 
         // Result text
         const resultText = this.add.text(width / 2, height / 2 - 100, result, {
@@ -606,6 +626,7 @@ class GameScene extends Phaser.Scene {
             color: result === 'VICTORY!' ? '#00ff00' : '#ff0000',
             fontStyle: 'bold'
         }).setOrigin(0.5);
+        resultText.setDepth(uiDepth + 1);
 
         if (result === 'VICTORY!') {
             // Two options after victory
@@ -615,6 +636,7 @@ class GameScene extends Phaser.Scene {
                 color: '#ffffff',
                 fontStyle: 'bold'
             }).setOrigin(0.5);
+            playAgain.setDepth(uiDepth + 1);
             playAgain.setInteractive({ useHandCursor: true });
 
             const chooseOther = this.add.text(width / 2, height / 2 + 160, 'PLAY OTHER LEVEL', {
@@ -622,6 +644,7 @@ class GameScene extends Phaser.Scene {
                 fontFamily: 'Arial',
                 color: '#dddddd'
             }).setOrigin(0.5);
+            chooseOther.setDepth(uiDepth + 1);
             chooseOther.setInteractive({ useHandCursor: true });
 
             // Blink the primary option
@@ -648,6 +671,7 @@ class GameScene extends Phaser.Scene {
                 fontFamily: 'Arial',
                 color: '#ffffff'
             }).setOrigin(0.5);
+            restartText.setDepth(uiDepth + 1);
 
             // Blinking animation
             this.tweens.add({
